@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orange Network APIs - CRM Demo</title>
+
+  <style>
+    :root {
+      --orange: #ff7900;
+      --black: #111;
+      --gray-100: #f6f6f6;
+      --gray-200: #e6e6e6;
+      --gray-500: #777;
+      --white: #fff;
+      --danger: #c62828;
+      --success: #237804;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--black);
+      background: var(--gray-100);
+    }
+
+    header {
+      background: var(--black);
+      color: var(--white);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header .brand {
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.28);
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .back-demo:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 24px auto;
+      padding: 0 22px 36px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .toolbar input {
+      min-width: 300px;
+      flex: 1;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 0.8fr) minmax(600px, 1.4fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 19px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #bbb;
+      padding: 10px 11px;
+      min-height: 42px;
+      background: var(--white);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--orange);
+      outline-offset: 1px;
+      border-color: var(--orange);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--orange);
+      color: var(--black);
+    }
+
+    .secondary {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .danger {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    .ghost {
+      background: var(--gray-200);
+      color: var(--black);
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 12px 0 0;
+      font-size: 14px;
+    }
+
+    .status.ok {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+    }
+
+    th,
+    td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--gray-200);
+      text-align: left;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--black);
+      color: var(--white);
+      z-index: 2;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: #fff3e8;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--gray-200);
+      font-size: 12px;
+    }
+
+    .muted {
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+<style id="livenet-lang-style">.language-picker{display:inline-flex;align-items:center;gap:6px;margin-left:12px}.language-picker select{background:#171717;color:white;border:1px solid #ff7900;border-radius:8px;padding:7px 9px;font-weight:700;font-size:13px;cursor:pointer}.language-picker label{color:white;font-size:12px} @media(max-width:720px){.language-picker{margin:8px 0}.language-picker select{padding:8px}}</style></head>
+
+<body><div class="language-picker" style="position:fixed;right:14px;top:12px;z-index:9999"><select data-lang-select aria-label="Language"><option value="fr">FR</option><option value="en">EN</option></select></div>
+  <header>
+    <div>
+      <div class="brand">Orange LiveNet</div>
+      <h1>Network APIs - CRM Demo</h1>
+    </div>
+    <div class="header-actions">
+      <div id="headerCount">0 client</div>
+      <a class="back-demo" href="/">← Retour à la démo</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Rechercher : téléphone, nom, email, ville..."
+      />
+      <button id="reloadButton" class="secondary">Actualiser</button>
+      <button id="newButton" class="ghost">Nouveau client</button>
+    </div>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Fiche client</h2>
+        <p class="muted">
+          Le numéro de mobile est utilisé comme identifiant du client.
+        </p>
+
+        <form id="customerForm">
+          <div class="grid">
+            <div class="field full">
+              <label for="phoneNumber">Téléphone *</label>
+              <input
+                id="phoneNumber"
+                name="phoneNumber"
+                placeholder="+33612345678"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="givenName">Prénom</label>
+              <input id="givenName" name="givenName" />
+            </div>
+
+            <div class="field">
+              <label for="familyName">Nom</label>
+              <input id="familyName" name="familyName" />
+            </div>
+
+            <div class="field">
+              <label for="birthdate">Date de naissance</label>
+              <input id="birthdate" name="birthdate" type="date" />
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" />
+            </div>
+
+            <div class="field full">
+              <label for="address">Adresse</label>
+              <input id="address" name="address" />
+            </div>
+
+            <div class="field">
+              <label for="postalCode">Code postal</label>
+              <input id="postalCode" name="postalCode" />
+            </div>
+
+            <div class="field">
+              <label for="locality">Ville</label>
+              <input id="locality" name="locality" />
+            </div>
+
+            <div class="field">
+              <label for="country">Pays</label>
+              <input id="country" name="country" value="FR" />
+            </div>
+
+            <div class="field">
+              <label for="useCase">Use case</label>
+              <select id="useCase" name="useCase">
+                <option value="banking_travel">Banking / Travel</option>
+                <option value="banking">Banking</option>
+                <option value="travel">Travel</option>
+                <option value="contact_center">Contact Center</option>
+                <option value="tap_to_pay">Tap to Pay</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="riskLevel">Niveau de risque</label>
+              <select id="riskLevel" name="riskLevel">
+                <option value="normal">Normal</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">
+              Enregistrer
+            </button>
+            <button
+              id="deleteButton"
+              class="danger"
+              type="button"
+            >
+              Supprimer
+            </button>
+            <button
+              id="clearButton"
+              class="ghost"
+              type="button"
+            >
+              Effacer
+            </button>
+          </div>
+
+          <div id="formStatus" class="status"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Clients existants</h2>
+        <div id="listStatus" class="status"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Téléphone</th>
+                <th>Prénom</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Ville</th>
+                <th>Use case</th>
+                <th>Risque</th>
+                <th>Mis à jour</th>
+              </tr>
+            </thead>
+            <tbody id="customersTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API = {
+      list: "/networkapi/customer/list",
+      get: "/networkapi/customer/get",
+      upsert: "/networkapi/customer/upsert",
+      delete: "/networkapi/customer/delete"
+    };
+
+    const customerForm = document.getElementById("customerForm");
+    const customersTable = document.getElementById("customersTable");
+    const searchInput = document.getElementById("searchInput");
+    const listStatus = document.getElementById("listStatus");
+    const formStatus = document.getElementById("formStatus");
+    const headerCount = document.getElementById("headerCount");
+
+    let customers = [];
+
+    function setStatus(element, message, type = "") {
+      element.textContent = message;
+      element.className = "status" + (type ? ` ${type}` : "");
+    }
+
+    async function postJson(url, payload = {}) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || data.error || "Erreur API");
+      }
+
+      return data;
+    }
+
+    function clearForm() {
+      customerForm.reset();
+      document.getElementById("country").value = "FR";
+      document.getElementById("useCase").value = "banking_travel";
+      document.getElementById("riskLevel").value = "normal";
+      setStatus(formStatus, "");
+    }
+
+    function getFormData() {
+      const formData = new FormData(customerForm);
+      return Object.fromEntries(formData.entries());
+    }
+
+    function fillForm(customer) {
+      const fields = [
+        "phoneNumber",
+        "givenName",
+        "familyName",
+        "birthdate",
+        "email",
+        "address",
+        "locality",
+        "postalCode",
+        "country",
+        "useCase",
+        "riskLevel"
+      ];
+
+      for (const field of fields) {
+        const input = document.getElementById(field);
+        if (input) {
+          input.value = customer[field] || "";
+        }
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+
+      return date.toLocaleString("fr-FR");
+    }
+
+    function createCell(value) {
+      const td = document.createElement("td");
+      td.textContent = value ?? "";
+      return td;
+    }
+
+    function renderCustomers() {
+      const query = searchInput.value
+        .trim()
+        .toLowerCase();
+
+      const filtered = customers.filter(customer =>
+        Object.values(customer).some(value =>
+          String(value ?? "")
+            .toLowerCase()
+            .includes(query)
+        )
+      );
+
+      customersTable.textContent = "";
+
+      if (!filtered.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = 8;
+        td.textContent = "Aucun client trouvé";
+        td.style.textAlign = "center";
+        td.style.color = "#777";
+
+        tr.appendChild(td);
+        customersTable.appendChild(tr);
+        return;
+      }
+
+      for (const customer of filtered) {
+        const tr = document.createElement("tr");
+
+        tr.appendChild(createCell(customer.phoneNumber));
+        tr.appendChild(createCell(customer.givenName));
+        tr.appendChild(createCell(customer.familyName));
+        tr.appendChild(createCell(customer.email));
+        tr.appendChild(createCell(customer.locality));
+        tr.appendChild(createCell(customer.useCase));
+
+        const riskTd = document.createElement("td");
+        const risk = document.createElement("span");
+        risk.className = "pill";
+        risk.textContent = customer.riskLevel || "";
+        riskTd.appendChild(risk);
+        tr.appendChild(riskTd);
+
+        tr.appendChild(
+          createCell(formatDate(customer.updatedAt))
+        );
+
+        tr.addEventListener("click", () => {
+          fillForm(customer);
+        });
+
+        customersTable.appendChild(tr);
+      }
+    }
+
+    async function loadCustomers() {
+      setStatus(listStatus, "Chargement...");
+
+      try {
+        const data = await postJson(API.list);
+        customers = data.customers || [];
+
+        headerCount.textContent =
+          `${customers.length} client${customers.length > 1 ? "s" : ""}`;
+
+        renderCustomers();
+        setStatus(
+          listStatus,
+          `${customers.length} client${customers.length > 1 ? "s" : ""} chargé${customers.length > 1 ? "s" : ""}`,
+          "ok"
+        );
+      } catch (error) {
+        setStatus(listStatus, error.message, "error");
+      }
+    }
+
+    customerForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      setStatus(formStatus, "Enregistrement...");
+
+      try {
+        const data = await postJson(
+          API.upsert,
+          getFormData()
+        );
+
+        fillForm(data.customer);
+        setStatus(
+          formStatus,
+          data.status === "created"
+            ? "Client créé."
+            : "Client mis à jour.",
+          "ok"
+        );
+
+        await loadCustomers();
+      } catch (error) {
+        setStatus(formStatus, error.message, "error");
+      }
+    });
+
+    document
+      .getElementById("deleteButton")
+      .addEventListener("click", async () => {
+        const phoneNumber =
+          document.getElementById("phoneNumber").value.trim();
+
+        if (!phoneNumber) {
+          setStatus(
+            formStatus,
+            "Sélectionne d'abord un client.",
+            "error"
+          );
+          return;
+        }
+
+        if (!confirm(`Supprimer le client ${phoneNumber} ?`)) {
+          return;
+        }
+
+        setStatus(formStatus, "Suppression...");
+
+        try {
+          const data = await postJson(
+            API.delete,
+            { phoneNumber }
+          );
+
+          if (!data.deleted) {
+            setStatus(
+              formStatus,
+              "Client introuvable.",
+              "error"
+            );
+            return;
+          }
+
+          clearForm();
+          setStatus(
+            formStatus,
+            "Client supprimé.",
+            "ok"
+          );
+
+          await loadCustomers();
+        } catch (error) {
+          setStatus(formStatus, error.message, "error");
+        }
+      });
+
+    document
+      .getElementById("reloadButton")
+      .addEventListener("click", loadCustomers);
+
+    document
+      .getElementById("newButton")
+      .addEventListener("click", clearForm);
+
+    document
+      .getElementById("clearButton")
+      .addEventListener("click", clearForm);
+
+    searchInput.addEventListener("input", renderCustomers);
+
+    loadCustomers();
+  </script>
+<script src="/i18n.js"></script></body>
+</html>
