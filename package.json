@@ -4,7 +4,8 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "start": "functions-framework --target=orangewebdemo"
+    "start": "functions-framework --target=orangewebdemo",
+    "check": "node --check index.js && node --check crm.js && node --check callback.js && node --check i18n.js"
   },
   "dependencies": {
     "@google-cloud/functions-framework": "^3.4.0",
@@ -13,5 +14,8 @@
     "express": "^4.21.2",
     "xlsx": "^0.18.5",
     "axios": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=22 <23"
   }
 }

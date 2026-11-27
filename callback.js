@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 
 const router = express.Router();
 
-const GENESYS_REGION = "mypurecloud.ie";
-const CONTACT_LIST_ID = "8347dfbe-fbe1-4344-9478-269242a9f87b";
+const GENESYS_REGION = process.env.GENESYS_REGION || "mypurecloud.ie";
+const CONTACT_LIST_ID = process.env.GENESYS_CONTACT_LIST_ID || "8347dfbe-fbe1-4344-9478-269242a9f87b";
 
 async function getGenesysToken() {
   const clientId = process.env.GENESYS_CLIENT_ID;
